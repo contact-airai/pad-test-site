@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>企業資源規劃系統 - 用戶登入</title>
+    <style>
+        body {
+            font-family: "MingLiU", "PMingLiU", serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            font-size: 13px;
+        }
+
+        /* --- 登入畫面樣式 (Login CSS) --- */
+        #login-section {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #e0e0e0;
+        }
+
+        .login-box {
+            background-color: #fff;
+            border: 2px solid #0066cc;
+            width: 350px;
+            padding: 2px;
+            box-shadow: 3px 3px 5px rgba(0,0,0,0.2);
+        }
+
+        .login-header {
+            background-color: #0066cc;
+            color: white;
+            padding: 5px 10px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .login-body {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .login-row {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-row label {
+            width: 60px;
+            text-align: right;
+            margin-right: 10px;
+        }
+
+        .login-btn {
+            margin-top: 10px;
+            padding: 4px 15px;
+            background-color: #f0f0f0;
+            border: 1px solid #999;
+            cursor: pointer;
+        }
+
+        /* --- 主系統樣式 (Main System CSS) --- */
+        #main-system-section {
+            display: none; /* 預設隱藏 */
+        }
+
+        .top-bar {
+            background-color: #d2e9ff;
+            border-bottom: 1px solid #99bbe8;
+            padding: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-left a, .top-right a {
+            text-decoration: none;
+            color: #0066cc;
+            margin: 0 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .top-left a:hover, .top-right a:hover { text-decoration: underline; }
+        .page-title { font-weight: bold; font-size: 16px; color: #000; }
+        
+        .search-panel {
+            background-color: #fff;
+            padding: 15px;
+            border-bottom: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .search-group { display: flex; align-items: center; gap: 5px; }
+        textarea { width: 150px; height: 40px; resize: none; }
+        input[type="text"], input[type="password"], select { border: 1px solid #7f9db9; padding: 2px; }
+        
+        button {
+            background-color: #f0f0f0;
+            border: 1px solid #999;
+            padding: 2px 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        button:active { border-style: inset; }
+
+        .grid-container { padding: 10px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; background-color: #fff; border: 1px solid #b5cfe7; }
+        th {
+            background-color: #eef6ff;
+            border: 1px solid #b5cfe7;
+            padding: 6px 4px;
+            color: #333;
+            font-weight: normal;
+            white-space: nowrap;
+            text-align: center;
+        }
+        td { border: 1px solid #dcdcdc; padding: 4px; text-align: center; color: #333; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .link-text { color: #0000ff; text-decoration: underline; cursor: pointer; }
+        .footer-info { text-align: right; padding: 5px 10px; color: #666; }
+        .text-left { text-align: left; padding-left: 5px; }
+    </style>
+</head>
+<body>
+
+    <div id="login-section">
+        <div class="login-box">
+            <div class="login-header">系統登入 / Login</div>
+            <div class="login-body">
+                <div class="login-row">
+                    <label>帳號：</label>
+                    <input type="text" id="username" value="admin">
+                </div>
+                <div class="login-row">
+                    <label>密碼：</label>
+                    <input type="password" id="password" value="" onkeydown="if(event.keyCode==13) checkLogin()">
+                </div>
+                <button class="login-btn" onclick="checkLogin()">登入</button>
+                <div style="margin-top:15px; font-size:12px; color:red;" id="login-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-system-section">
+        <div class="top-bar">
+            <div class="top-left">
+                <a href="#">回上一頁</a>
+                <a onclick="resetSearch()">重新查詢</a>
+            </div>
+            <div class="page-title">庫存資料表</div>
+            <div class="top-right">
+                <a href="#">庫存轉Excel</a>
+                <a href="#" onclick="logout()">登出系統</a>
+                <a href="#">列表首頁</a>
+            </div>
+        </div>
+
+        <div class="search-panel">
+            <div style="text-align: right;">
+                多品號查詢：<br><span style="font-size: 11px; color: #666;">(最多20個)</span>
+            </div>
+            <div><textarea></textarea></div>
+
+            <div class="search-group">
+                <label>品號：</label>
+                <input type="text" id="partNoInput" value="" placeholder="請輸入品號" style="width: 140px;">
+            </div>
+
+            <div class="search-group"><label>採購</label><select><option>請選擇</option></select></div>
+            <div class="search-group"><label>訂單</label><select><option>請選擇</option></select></div>
+            <div class="search-group"><label>寄庫</label><select><option>請選擇</option></select></div>
+            <div class="search-group"><label>借出</label><select><option>請選擇</option></select></div>
+            <div class="search-group"><label>合約</label><select><option>請選擇</option></select></div>
+
+            <div>
+                <button onclick="performSearch()">確定</button>
+                <button onclick="resetSearch()">取消</button>
+            </div>
+        </div>
+
+        <div class="grid-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>序號</th><th>品號</th><th>庫存分類</th><th>成品倉</th><th>原料倉</th>
+                        <th>台南倉</th><th>ESC倉</th><th>待確認倉</th><th>待驗證倉</th><th>管制倉</th>
+                        <th>最近入庫</th><th>最近出庫</th><th>預計進貨</th><th>預計生產</th>
+                        <th>預計領用</th><th>預計銷貨</th><th>已轉寄庫</th><th>已借出</th>
+                        <th>平均銷貨</th><th>剩餘合約</th><th>無訂備貨</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+            <div class="footer-info" id="footerInfo">第1頁 /總共 1 頁</div>
+        </div>
+    </div>
+
+    <script>
+        // --- 登入邏輯 ---
+        function checkLogin() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            const msg = document.getElementById('login-msg');
+
+            if (u === 'admin' && p === '12345678') {
+                // 隱藏登入頁，顯示主系統
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('main-system-section').style.display = 'block';
+                // 初始化表格
+                renderTable(mockData); 
+            } else {
+                msg.innerText = "帳號或密碼錯誤 (admin / 12345678)";
+                // 為了方便，也可以用 alert
+                alert("登入失敗！\n預設帳號: admin\n預設密碼: 12345678");
+            }
+        }
+
+        function logout() {
+            // 登出只是把畫面切換回去，並清空密碼
+            document.getElementById('main-system-section').style.display = 'none';
+            document.getElementById('login-section').style.display = 'flex';
+            document.getElementById('password').value = '';
+            document.getElementById('login-msg').innerText = '';
+        }
+
+        // --- 庫存系統邏輯 (同前一步驟) ---
+        const mockData = [
+            { id: 1, partNo: "1102-105-4031-7500", type: "C0", stock: 52, raw: 0, dateIn: "20251224", dateOut: "20260119", incoming: 5, prod: 162, avgSales: 157.42 },
+            { id: 2, partNo: "1102-105-4031-7501", type: "C0", stock: 120, raw: 10, dateIn: "20251110", dateOut: "20260115", incoming: 0, prod: 50, avgSales: 80.5 },
+            { id: 3, partNo: "1102-200-5000-8800", type: "C1", stock: 0, raw: 500, dateIn: "20251001", dateOut: "-", incoming: 200, prod: 0, avgSales: 12.0 },
+            { id: 4, partNo: "3301-888-9999-0000", type: "A1", stock: 15, raw: 0, dateIn: "20251230", dateOut: "20260102", incoming: 10, prod: 10, avgSales: 5.5 },
+            { id: 5, partNo: "5500-123-4567-8901", type: "C0", stock: 2300, raw: 50, dateIn: "20260105", dateOut: "20260118", incoming: 1000, prod: 500, avgSales: 450.2 },
+            { id: 6, partNo: "1102-105-4031-9999", type: "C0", stock: 4, raw: 0, dateIn: "20250909", dateOut: "20251212", incoming: 0, prod: 0, avgSales: 1.2 },
+            { id: 7, partNo: "6602-000-1111-2222", type: "B2", stock: 88, raw: 88, dateIn: "20260101", dateOut: "-", incoming: 50, prod: 20, avgSales: 30.0 },
+            { id: 8, partNo: "1102-105-5555-6666", type: "C0", stock: 0, raw: 0, dateIn: "-", dateOut: "-", incoming: 0, prod: 0, avgSales: 0.0 },
+            { id: 9, partNo: "9900-999-9999-9999", type: "X1", stock: 1, raw: 0, dateIn: "20250101", dateOut: "20250202", incoming: 0, prod: 0, avgSales: 0.1 },
+            { id: 10, partNo: "1102-300-4000-1234", type: "C0", stock: 450, raw: 20, dateIn: "20251220", dateOut: "20260119", incoming: 100, prod: 100, avgSales: 120.8 },
+            { id: 11, partNo: "AB01-222-3333-4444", type: "M1", stock: 33, raw: 5, dateIn: "20251130", dateOut: "20251231", incoming: 10, prod: 10, avgSales: 15.3 },
+            { id: 12, partNo: "1102-105-7777-8888", type: "C0", stock: 100, raw: 0, dateIn: "20251225", dateOut: "20260110", incoming: 0, prod: 50, avgSales: 40.0 },
+            { id: 13, partNo: "CK-2026-0001-TEST", type: "T1", stock: 10, raw: 10, dateIn: "20260119", dateOut: "-", incoming: 0, prod: 0, avgSales: 0.0 },
+            { id: 14, partNo: "1102-404-NOT-FOUND", type: "E0", stock: 0, raw: 0, dateIn: "-", dateOut: "-", incoming: 0, prod: 0, avgSales: 0.0 },
+            { id: 15, partNo: "2203-505-6060-7070", type: "C0", stock: 76, raw: 12, dateIn: "20251215", dateOut: "20260105", incoming: 25, prod: 25, avgSales: 20.5 },
+            { id: 16, partNo: "1102-105-4031-7555", type: "C0", stock: 9, raw: 1, dateIn: "20251224", dateOut: "20260101", incoming: 0, prod: 10, avgSales: 8.9 },
+            { id: 17, partNo: "8888-888-8888-8888", type: "S1", stock: 888, raw: 0, dateIn: "20260108", dateOut: "20260118", incoming: 88, prod: 88, avgSales: 88.8 },
+            { id: 18, partNo: "1102-105-0000-0000", type: "C0", stock: 20, raw: 0, dateIn: "20251010", dateOut: "20251111", incoming: 0, prod: 0, avgSales: 5.0 },
+            { id: 19, partNo: "TEST-PART-001-A", type: "Q1", stock: 5, raw: 0, dateIn: "20260119", dateOut: "-", incoming: 0, prod: 0, avgSales: 1.0 },
+            { id: 20, partNo: "FINAL-ITEM-2026-X", type: "Z9", stock: 1000, raw: 500, dateIn: "20251231", dateOut: "20260101", incoming: 200, prod: 300, avgSales: 250.0 },
+        ];
+
+        const tableBody = document.getElementById("tableBody");
+        const footerInfo = document.getElementById("footerInfo");
+        const inputField = document.getElementById("partNoInput");
+
+        function renderTable(data) {
+            tableBody.innerHTML = "";
+            if(data.length === 0) {
+                tableBody.innerHTML = "<tr><td colspan='21' style='padding:20px; color:red;'>查無資料</td></tr>";
+                footerInfo.innerText = "第1頁 / 總共 0 筆";
+                return;
+            }
+            data.forEach((item, index) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><span class="link-text">${index + 1}</span></td>
+                    <td class="text-left">${item.partNo}</td>
+                    <td>${item.type}</td><td>${item.stock}</td><td>${item.raw}</td>
+                    <td>0</td><td>0</td><td>0</td><td>0</td><td>0</td>
+                    <td>${item.dateIn}</td><td>${item.dateOut}</td><td>${item.incoming}</td>
+                    <td>${item.prod}</td><td></td><td></td><td></td><td>1</td>
+                    <td>${item.avgSales}</td><td></td><td></td>
+                `;
+                tableBody.appendChild(tr);
+            });
+            footerInfo.innerText = `第1頁 / 總共 ${data.length} 筆`;
+        }
+
+        function performSearch() {
+            const keyword = inputField.value.trim().toUpperCase();
+            if (!keyword) { renderTable(mockData); return; }
+            const filteredData = mockData.filter(item => item.partNo.toUpperCase().includes(keyword));
+            renderTable(filteredData);
+        }
+
+        function resetSearch() {
+            inputField.value = "";
+            renderTable(mockData);
+        }
+    </script>
+</body>
+</html>
